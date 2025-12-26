@@ -12,10 +12,21 @@ START_DATE = datetime.datetime(2025, 8, 27, 8, 0)
 MIDTERM_START = datetime.datetime(2025, 11, 3, 0, 0)
 
 LOCATIONS = {
-    "宿舍": {"學校": 20, "育樂街": 10, "南紡": 40},
-    "學校": {"宿舍": 20, "育樂街": 10, "南紡": 30},
-    "育樂街": {"宿舍": 10, "學校": 10, "南紡": 25},
-    "南紡": {"宿舍": 40, "學校": 30, "育樂街": 25}
+    # 核心區域
+    "宿舍": {"學校": 15, "育樂街": 5, "台南車站": 20, "圖書館": 20, "南紡": 35},
+    "學校": {"宿舍": 15, "育樂街": 5, "台南車站": 15, "圖書館": 5, "南紡": 30},
+    "育樂街": {"宿舍": 5, "學校": 5, "台南車站": 10},
+    "圖書館": {"學校": 5, "宿舍": 20, "台南車站": 20}, # K館，適合讀書
+    
+    # 交通樞紐與遠處
+    "台南車站": {"學校": 15, "宿舍": 20, "南紡": 20, "安平": 50, "育樂街": 10},
+    "南紡": {"台南車站": 20, "宿舍": 35},
+    "安平": {"台南車站": 50}, # 觀光區，很遠
+    
+    # 夜市 (動態地點，設定返回路徑)
+    "大東夜市": {"台南車站": 25, "宿舍": 15},
+    "花園夜市": {"台南車站": 30},
+    "武聖夜市": {"台南車站": 30}
 }
 
 VEHICLES_CONFIG = {
@@ -25,51 +36,99 @@ VEHICLES_CONFIG = {
 }
 
 ITEMS = {
-    "提神飲料": {"price": 30, "effect": "energy", "val": 15, "desc": "體力+15，熬夜神器"},
-    "御飯糰": {"price": 25, "effect": "energy", "val": 10, "desc": "體力+10，便宜止餓"},
-    "營養口糧": {"price": 50, "effect": "energy", "val": 25, "desc": "體力+25，CP值高"},
-    "歐趴糖": {"price": 100, "effect": "sanity", "val": 10, "desc": "吃個心安，考試順利"}
+    # --- 飲食區 (回復體力) ---
+    "茶葉蛋": {"price": 13, "effect": "energy", "val": 5, "desc": "便宜又營養，省錢首選"},
+    "礦泉水": {"price": 20, "effect": "energy", "val": 2, "desc": "多喝水沒事，沒事多喝水"},
+    "御飯糰": {"price": 30, "effect": "energy", "val": 10, "desc": "鮪魚口味，簡單解決一餐"},
+    "提神飲料": {"price": 35, "effect": "energy", "val": 15, "desc": "熬夜趕報告必備"},
+    "國民便當": {"price": 89, "effect": "energy", "val": 40, "desc": "有肉有菜，CP值高"},
+    "全糖珍奶": {"price": 60, "effect": "energy", "val": 25, "desc": "台南人的血液，心情+10"},
+    "牛肉湯": {"price": 150, "effect": "energy", "val": 60, "desc": "台南早餐霸主，回血超快"},
+    
+    # --- 學用品區 (輔助技能/考試) ---
+    "原子筆": {"price": 15, "effect": "sanity", "val": 2, "desc": "考試時筆斷水就慘了"},
+    "筆記本": {"price": 40, "effect": "sanity", "val": 5, "desc": "上課抄筆記用"},
+    "歐趴糖": {"price": 100, "effect": "sanity", "val": 15, "desc": "期中考前吃，祈禱不被當"},
+    "工程計算機": {"price": 600, "effect": "sanity", "val": 0, "desc": "理組神兵，沒有它工數必死 (持有時數學經驗加成)"},
+    "原文書": {"price": 1200, "effect": "sanity", "val": 0, "desc": "雖然看不懂，但拿著就覺得變聰明 (語言經驗加成)"},
+    
+    # --- 生活用品與雜貨 ---
+    "衛生紙": {"price": 25, "effect": "sanity", "val": 1, "desc": "生活必需品"},
+    "雨傘": {"price": 150, "effect": "sanity", "val": 5, "desc": "避免隨機事件淋雨扣體力"},
+    "腳踏車大鎖": {"price": 200, "effect": "sanity", "val": 0, "desc": "降低腳踏車被偷/拖吊的機率"},
+    "普拿疼": {"price": 180, "effect": "energy", "val": 10, "desc": "頭痛時吃一顆"},
+    
+    # --- 奢侈品與娛樂 (大幅提升心情/特殊效果) ---
+    "Switch": {"price": 9000, "effect": "sanity", "val": 100, "desc": "宿舍神器，社交值UP"},
+    "蘋果筆電": {"price": 40000, "effect": "sanity", "val": 50, "desc": "星巴克入場券，程式效率UP"},
+    "機車": {"price": 60000, "effect": "transport", "val": 0, "desc": "沒有機車就像沒有腳 (購買後解鎖)"}
 }
 
 # 15種社團
 CLUBS = {
-    "熱舞社": {"skill": "藝術與表達", "exp": 50, "energy": 30, "desc": "揮灑汗水，提升魅力"},
-    "籃球系隊": {"skill": "體能", "exp": 60, "energy": 35, "desc": "高強度訓練，增加體力上限"},
-    "登山社": {"skill": "體能", "exp": 80, "energy": 50, "desc": "征服百岳，極度消耗"},
-    "吉他社": {"skill": "藝術與表達", "exp": 40, "energy": 20, "desc": "自彈自唱"},
-    "魔術社": {"skill": "藝術與表達", "exp": 40, "energy": 20, "desc": "練習手速"},
+    # 運動類
+    "籃球系隊": {"skill": "體能", "exp": 60, "energy": 35, "desc": "高強度訓練"},
+    "排球社": {"skill": "體能", "exp": 50, "energy": 30, "desc": "團隊合作練殺球"},
+    "登山社": {"skill": "體能", "exp": 80, "energy": 50, "desc": "週末征服百岳"},
+    "國標舞社": {"skill": "藝術與表達", "exp": 50, "energy": 30, "desc": "優雅的社交舞"},
+    
+    # 音樂藝術類
+    "吉他社": {"skill": "藝術與表達", "exp": 40, "energy": 20, "desc": "自彈自唱文青風"},
+    "熱音社": {"skill": "藝術與表達", "exp": 45, "energy": 25, "desc": "組樂團，搖滾魂"},
+    "攝影社": {"skill": "藝術與表達", "exp": 40, "energy": 25, "desc": "外拍捕捉光影"},
+    "魔術社": {"skill": "藝術與表達", "exp": 40, "energy": 20, "desc": "練習手速與障眼法"},
+    "動漫社": {"skill": "人文", "exp": 30, "energy": 10, "desc": "宅力覺醒，心靈祥和"},
+    
+    # 學術技能類
     "程式設計社": {"skill": "程式", "exp": 50, "energy": 25, "desc": "LeetCode 刷題"},
+    "機器人社": {"skill": "程式", "exp": 40, "energy": 25, "desc": "軟硬體整合"},
+    "證券研習社": {"skill": "商管", "exp": 40, "energy": 20, "desc": "學習K線與財報"},
     "模擬聯合國": {"skill": "語言", "exp": 60, "energy": 30, "desc": "全程英文辯論"},
     "天文社": {"skill": "物理", "exp": 40, "energy": 20, "desc": "觀星與物理計算"},
-    "證券研習社": {"skill": "商管", "exp": 40, "energy": 20, "desc": "看K線圖"},
-    "機器人社": {"skill": "程式", "exp": 40, "energy": 25, "desc": "軟硬體整合"},
-    "攝影社": {"skill": "藝術與表達", "exp": 40, "energy": 25, "desc": "捕捉光影"},
-    "動漫社": {"skill": "人文", "exp": 30, "energy": 10, "desc": "宅力覺醒"},
-    "桌遊社": {"skill": "社會科學", "exp": 30, "energy": 15, "desc": "策略博弈"},
     "辯論社": {"skill": "社會科學", "exp": 60, "energy": 30, "desc": "邏輯思辨"},
-    "調酒社": {"skill": "藝術與表達", "exp": 40, "energy": 25, "desc": "調製雞尾酒"}
+    
+    # 服務與休閒
+    "桌遊社": {"skill": "社會科學", "exp": 30, "energy": 15, "desc": "策略博弈"},
+    "調酒社": {"skill": "藝術與表達", "exp": 40, "energy": 25, "desc": "調製雞尾酒"},
+    "親善大使": {"skill": "藝術與表達", "exp": 50, "energy": 30, "desc": "接待外賓，訓練儀態"},
+    "流浪動物志工": {"skill": "人文", "exp": 40, "energy": 30, "desc": "照顧校園狗狗貓貓"},
+    "美食社": {"skill": "體能", "exp": 10, "energy": -20, "desc": "吃遍台南 (回復體力但扣錢)"}
 }
 NPCS = {
     "小雅": {
         "desc": "氣質系系花，喜歡藝術與閱讀。",
-        "location_schedule": {8: "學校", 12: "育樂街", 14: "學校", 18: "南紡", 22: "宿舍"}, # 時間:地點
-        "fav_stat": "藝術與表達", # 欣賞的數值
-        "fav_item": "歐趴糖", # 喜歡的禮物
-        "personality": ["溫柔", "文靜"]
+        "location_schedule": {8: "學校", 12: "育樂街", 14: "圖書館", 18: "南紡", 22: "宿舍"},
+        "fav_stat": "藝術與表達", "fav_item": "全糖珍奶", "personality": ["溫柔"]
     },
     "凱文": {
         "desc": "陽光籃球隊長，總是充滿活力。",
         "location_schedule": {8: "學校", 15: "學校", 18: "育樂街", 20: "宿舍"},
-        "fav_stat": "體能",
-        "fav_item": "提神飲料",
-        "personality": ["熱血", "直率"]
+        "fav_stat": "體能", "fav_item": "提神飲料", "personality": ["熱血"]
     },
     "阿宅學長": {
-        "desc": "程式大神，整天抱著筆電。",
-        "location_schedule": {8: "學校", 12: "學校", 18: "宿舍", 23: "宿舍"}, # 幾乎都在學校或宿舍
-        "fav_stat": "程式",
-        "fav_item": "營養口糧",
-        "personality": ["內向", "專業"]
+        "desc": "程式大神，住實驗室。",
+        "location_schedule": {8: "學校", 12: "學校", 18: "學校", 23: "宿舍"},
+        "fav_stat": "程式", "fav_item": "工程計算機", "personality": ["內向"]
+    },
+    "魔鬼教授": {
+        "desc": "傳說中的大刀，眼神可以殺人。",
+        "location_schedule": {9: "學校", 17: "學校", 18: "台南車站"}, # 準時下班
+        "fav_stat": "數學", "fav_item": "原文書", "personality": ["嚴肅"]
+    },
+    "宿管阿姨": {
+        "desc": "掌握宿舍生殺大權，喜歡有禮貌的孩子。",
+        "location_schedule": {8: "宿舍", 22: "宿舍"},
+        "fav_stat": "人文", "fav_item": "國民便當", "personality": ["熱情"]
+    },
+    "小黑 (校狗)": {
+        "desc": "成大校園霸主，比校長還大。",
+        "location_schedule": {8: "學校", 12: "育樂街", 14: "圖書館", 18: "學校"},
+        "fav_stat": "體能", "fav_item": "御飯糰", "personality": ["貪吃"]
+    },
+    "Sakura": {
+        "desc": "日本交換學生，中文不太好。",
+        "location_schedule": {10: "學校", 14: "安平", 18: "大東夜市"},
+        "fav_stat": "語言", "fav_item": "全糖珍奶", "personality": ["溫柔"]
     }
 }
 
@@ -283,78 +342,103 @@ DEFAULT_COMPULSORY = ["c4", "c5", "c6"]
 
 # 打工資料庫
 JOBS = {
-    "飲料店": {"loc": "育樂街", "pay": 183, "req": {"體能": 5}, "energy": 25, "desc": "搖飲料 (需體能Lv.5)"},
-    "英文家教": {"loc": "宿舍", "pay": 500, "req": {"語言": 12}, "energy": 20, "desc": "教國中生 (需語言Lv.12)"},
-    "數學家教": {"loc": "宿舍", "pay": 550, "req": {"數學": 12}, "energy": 25, "desc": "教高中生 (需數學Lv.12)"},
-    "程式家教": {"loc": "宿舍", "pay": 600, "req": {"程式": 10}, "energy": 25, "desc": "教Python (需程式Lv.10)"},
-    "實驗室工讀": {"loc": "學校", "pay": 200, "req": {"物理": 10}, "energy": 15, "desc": "洗燒杯 (需物理Lv.10)"}
+    # 基礎體力活
+    "飲料店": {"loc": "育樂街", "pay": 183, "req": {"體能": 5}, "energy": 25, "desc": "搖飲料，手很酸 (體能Lv.5)"},
+    "發傳單": {"loc": "台南車站", "pay": 190, "req": {"體能": 8}, "energy": 30, "desc": "站著發補習班傳單 (體能Lv.8)"},
+    
+    # 專業技能類
+    "英文家教": {"loc": "宿舍", "pay": 500, "req": {"語言": 12}, "energy": 20, "desc": "教國中生英文 (語言Lv.12)"},
+    "數學家教": {"loc": "宿舍", "pay": 550, "req": {"數學": 12}, "energy": 25, "desc": "教高中生數學 (數學Lv.12)"},
+    "程式家教": {"loc": "宿舍", "pay": 600, "req": {"程式": 10}, "energy": 25, "desc": "教大一Python (程式Lv.10)"},
+    
+    # 校內工讀
+    "實驗室工讀": {"loc": "學校", "pay": 200, "req": {"物理": 10}, "energy": 15, "desc": "洗燒杯倒垃圾 (物理Lv.10)"},
+    "圖書館上架": {"loc": "圖書館", "pay": 183, "req": {"人文": 5}, "energy": 10, "desc": "享受安靜的整理書本 (人文Lv.5)"},
+    
+    # 高階實習
+    "南科實習": {"loc": "台南車站", "pay": 1000, "req": {"程式": 15, "英文": 12}, "energy": 50, "desc": "去台積電當爆肝實習生 (需搭火車去, 程式Lv.15)"},
+    
+    # 特殊
+    "UberEats": {"loc": "育樂街", "pay": 300, "req": {"體能": 10}, "energy": 40, "desc": "跑外送，需要機車 (需機車, 體能Lv.10)"}
 }
-
-# 完整 50 門課程
 ALL_COURSES = [
-    # --- 基礎必修 (Lv.1~2 難度為主) ---
-    {"id": "c1", "name": "微積分(一)", "credit": 3, "time": (1, 8), "difficulty": 4, "prof": "王大刀", "desc": "【硬課】理組基礎，當人沒在手軟"},
-    {"id": "c2", "name": "普通物理", "credit": 3, "time": (2, 9), "difficulty": 3, "prof": "李力學", "desc": "【普通】高中物理的延伸，還算能撐"},
-    {"id": "c3", "name": "計算機概論", "credit": 3, "time": (3, 10), "difficulty": 3, "prof": "陳代碼", "desc": "【普通】作業有點多，但肯寫就會過"},
-    {"id": "c4", "name": "大一英文", "credit": 2, "time": (4, 13), "difficulty": 1, "prof": "Mary", "desc": "【大甜課】老師人超好，去聊天就過"},
-    {"id": "c5", "name": "國文：古典詩詞", "credit": 2, "time": (5, 15), "difficulty": 2, "prof": "老夫子", "desc": "【偏甜】偶爾要背詩，適合陶冶性情"},
-    {"id": "c6", "name": "羽球初級", "credit": 0, "time": (2, 15), "difficulty": 1, "prof": "戴教練", "desc": "【爽課】最熱門體育課，手快有手慢無"},
-    {"id": "c7", "name": "心理學導論", "credit": 2, "time": (1, 14), "difficulty": 2, "prof": "佛洛伊", "desc": "【熱門】內容有趣，考試都在講義裡"},
-    {"id": "c8", "name": "經濟學原理", "credit": 3, "time": (3, 13), "difficulty": 3, "prof": "亞當斯", "desc": "【基礎】供給與需求，商管入門必修"},
-    {"id": "c9", "name": "工程數學", "credit": 3, "time": (4, 9), "difficulty": 5, "prof": "殺手傑", "desc": "【大魔王】工學院墳場，沒準備別來"},
-    {"id": "c10", "name": "重量訓練", "credit": 0, "time": (5, 10), "difficulty": 2, "prof": "館長", "desc": "【實作】會流汗，但心靈很放鬆"},
+    # --- 星期一 (Mon) ---
+    # 08:00 ~ 11:00 (早八精華時段)
+    {"id": "c1", "name": "微積分(一)", "credit": 3, "time": (1, 8), "difficulty": 4, "prof": "王大刀", "desc": "【硬課】全校理組/商管必修，早八惡夢"},
+    {"id": "c26", "name": "初級會計學", "credit": 3, "time": (1, 8), "difficulty": 3, "prof": "算盤姨", "desc": "【繁瑣】會計/企管必修，數字要對"},
+    {"id": "c36", "name": "台灣歷史與文化", "credit": 2, "time": (1, 10), "difficulty": 2, "prof": "連橫", "desc": "【普通】文學院必修，聽故事"},
 
-    # --- 電資與工程進階 (Lv.3~5 難度) ---
-    {"id": "c11", "name": "線性代數", "credit": 3, "time": (1, 10), "difficulty": 4, "prof": "高斯", "desc": "【硬課】矩陣運算，資工系分水嶺"},
-    {"id": "c12", "name": "離散數學", "credit": 3, "time": (2, 13), "difficulty": 3, "prof": "圖靈", "desc": "【普通】邏輯要好，不難但很繁瑣"},
-    {"id": "c13", "name": "電路學", "credit": 3, "time": (3, 8), "difficulty": 4, "prof": "歐姆", "desc": "【偏硬】電路圖看到眼花，電機必修"},
-    {"id": "c14", "name": "電子學", "credit": 3, "time": (4, 10), "difficulty": 5, "prof": "蕭特基", "desc": "【極硬】二一重災區，不懂就下去"},
-    {"id": "c15", "name": "資料結構", "credit": 3, "time": (5, 13), "difficulty": 4, "prof": "林把", "desc": "【硬課】程式底子要好，期末專題很趕"},
-    {"id": "c16", "name": "工程力學", "credit": 3, "time": (1, 13), "difficulty": 4, "prof": "牛頓", "desc": "【硬課】靜力加動力，算到懷疑人生"},
-    {"id": "c17", "name": "熱力學", "credit": 3, "time": (2, 10), "difficulty": 5, "prof": "焦耳", "desc": "【天書】三大定律，很多人修第二次"},
-    {"id": "c18", "name": "流體力學", "credit": 3, "time": (3, 15), "difficulty": 5, "prof": "白努利", "desc": "【極硬】航太水利惡夢，數學要求極高"},
-    {"id": "c19", "name": "材料科學導論", "credit": 3, "time": (4, 15), "difficulty": 3, "prof": "張晶格", "desc": "【普通】背的東西多，考古題是關鍵"},
-    {"id": "c20", "name": "邏輯設計", "credit": 3, "time": (5, 9), "difficulty": 3, "prof": "布林", "desc": "【基礎】0與1的世界，比電子學簡單"},
+    # 13:00 ~ 16:00 (下午第一堂)
+    {"id": "c17", "name": "熱力學", "credit": 3, "time": (1, 13), "difficulty": 5, "prof": "焦耳", "desc": "【天書】化工/機械必修，能量守恆"},
+    {"id": "c35", "name": "投資學", "credit": 3, "time": (1, 13), "difficulty": 4, "prof": "索羅斯", "desc": "【硬課】經濟系必修，技術分析"},
+    {"id": "c7", "name": "心理學導論", "credit": 2, "time": (1, 14), "difficulty": 2, "prof": "佛洛伊", "desc": "【熱門】心理系必修，通識好課"},
+    {"id": "c46", "name": "籃球初級", "credit": 0, "time": (1, 15), "difficulty": 1, "prof": "柯比", "desc": "【爽課】流汗舒壓，人超多"},
 
-    # --- 自然科學 (Lv.3~5 難度) ---
-    {"id": "c21", "name": "普通化學", "credit": 3, "time": (1, 15), "difficulty": 3, "prof": "門得列", "desc": "【基礎】高中化學進階版，還行"},
-    {"id": "c22", "name": "有機化學", "credit": 3, "time": (2, 8), "difficulty": 5, "prof": "諾貝爾", "desc": "【大刀】反應機構背不完，醫科殺手"},
-    {"id": "c23", "name": "普通生物學", "credit": 3, "time": (3, 9), "difficulty": 3, "prof": "達爾文", "desc": "【記憶】內容超多，像在背字典"},
-    {"id": "c24", "name": "量子物理導論", "credit": 3, "time": (4, 14), "difficulty": 5, "prof": "薛丁格", "desc": "【玄學】你以為你懂，其實你不懂"},
-    {"id": "c25", "name": "天文學概論", "credit": 2, "time": (5, 16), "difficulty": 1, "prof": "伽利略", "desc": "【甜課】看星星，睡覺也沒人管"},
+    # --- 星期二 (Tue) ---
+    # 08:00 ~ 11:00
+    {"id": "c2", "name": "普通物理", "credit": 3, "time": (2, 8), "difficulty": 3, "prof": "李力學", "desc": "【普通】理工科必修，高中物理延伸"},
+    {"id": "c22", "name": "有機化學", "credit": 3, "time": (2, 8), "difficulty": 5, "prof": "諾貝爾", "desc": "【大刀】化學/生科必修，反應機構"},
+    {"id": "c37", "name": "西洋文學概論", "credit": 3, "time": (2, 9), "difficulty": 3, "prof": "莎翁", "desc": "【閱讀】外文/歷史必修，讀本很厚"},
 
-    # --- 商管與社科 (Lv.2~4 難度) ---
-    {"id": "c26", "name": "初級會計學", "credit": 3, "time": (1, 9), "difficulty": 3, "prof": "算盤姨", "desc": "【繁瑣】借貸要平衡，細心就會過"},
-    {"id": "c27", "name": "統計學", "credit": 3, "time": (2, 14), "difficulty": 4, "prof": "貝氏", "desc": "【偏硬】公式很多，不用計算機算不出來"},
-    {"id": "c28", "name": "行銷管理", "credit": 3, "time": (3, 14), "difficulty": 2, "prof": "菲利普", "desc": "【有趣】分組報告多，社恐慎入"},
-    {"id": "c29", "name": "財務管理", "credit": 3, "time": (4, 8), "difficulty": 4, "prof": "巴菲特", "desc": "【硬課】計算投資報酬，數字觀念要好"},
-    {"id": "c30", "name": "法學緒論", "credit": 2, "time": (5, 13), "difficulty": 2, "prof": "包青天", "desc": "【普通】法律入門，背基本法條"},
-    {"id": "c31", "name": "憲法與人權", "credit": 2, "time": (1, 16), "difficulty": 1, "prof": "孫文", "desc": "【營養】老師只會講古，輕鬆拿分"},
-    {"id": "c32", "name": "社會學導論", "credit": 2, "time": (2, 16), "difficulty": 2, "prof": "韋伯", "desc": "【思考】申論題為主，沒有標準答案"},
-    {"id": "c33", "name": "國際關係", "credit": 2, "time": (3, 16), "difficulty": 2, "prof": "季辛吉", "desc": "【時事】要看國際新聞，上課氣氛輕鬆"},
-    {"id": "c34", "name": "管理學", "credit": 3, "time": (4, 10), "difficulty": 2, "prof": "杜拉克", "desc": "【理論】很多理論架構，背多分"},
-    {"id": "c35", "name": "投資學", "credit": 3, "time": (5, 14), "difficulty": 4, "prof": "索羅斯", "desc": "【硬課】教你技術分析，想發財必修"},
+    # 13:00 ~ 16:00
+    {"id": "c12", "name": "離散數學", "credit": 3, "time": (2, 13), "difficulty": 3, "prof": "圖靈", "desc": "【普通】資工系必修，邏輯集合論"},
+    {"id": "c23", "name": "普通生物學", "credit": 3, "time": (2, 13), "difficulty": 3, "prof": "達爾文", "desc": "【記憶】生科/心理必修，背誦量大"},
+    {"id": "c27", "name": "統計學", "credit": 3, "time": (2, 14), "difficulty": 4, "prof": "貝氏", "desc": "【偏硬】商管/社科必修，必備工具"},
+    {"id": "c32", "name": "社會學導論", "credit": 2, "time": (2, 15), "difficulty": 2, "prof": "韋伯", "desc": "【思考】政治/法律必修，社會觀察"},
+    {"id": "c6", "name": "羽球初級", "credit": 0, "time": (2, 15), "difficulty": 1, "prof": "戴教練", "desc": "【爽課】女生最愛，手快有手慢無"},
 
-    # --- 人文與藝術 (Lv.1~3 難度) ---
-    {"id": "c36", "name": "台灣歷史與文化", "credit": 2, "time": (1, 10), "difficulty": 2, "prof": "連橫", "desc": "【普通】聽故事，期末交一篇報告"},
-    {"id": "c37", "name": "西洋文學概論", "credit": 3, "time": (2, 10), "difficulty": 3, "prof": "莎翁", "desc": "【閱讀】閱讀量大，英文不好會很吃力"},
-    {"id": "c38", "name": "哲學概論", "credit": 2, "time": (3, 10), "difficulty": 3, "prof": "蘇格拉底", "desc": "【燒腦】上完課會懷疑人生存在意義"},
-    {"id": "c39", "name": "邏輯思考", "credit": 2, "time": (4, 16), "difficulty": 3, "prof": "亞里斯", "desc": "【燒腦】若P則Q，腦袋要轉得快"},
-    {"id": "c40", "name": "藝術鑑賞", "credit": 2, "time": (5, 8), "difficulty": 1, "prof": "畢卡索", "desc": "【甜課】看畫展，寫心得，超佛"},
-    {"id": "c41", "name": "音樂鑑賞", "credit": 2, "time": (1, 13), "difficulty": 1, "prof": "貝多芬", "desc": "【睡覺課】聽古典樂，很好睡"},
-    {"id": "c42", "name": "日文(一)", "credit": 3, "time": (2, 13), "difficulty": 2, "prof": "桃太郎", "desc": "【語言】五十音入門，背熟就過"},
-    {"id": "c43", "name": "德文(一)", "credit": 3, "time": (3, 13), "difficulty": 3, "prof": "歌德", "desc": "【偏難】文法很嚴謹，需要花時間背"},
-    {"id": "c44", "name": "現代小說選讀", "credit": 2, "time": (4, 14), "difficulty": 2, "prof": "張愛玲", "desc": "【閱讀】看小說寫賞析，文青最愛"},
-    {"id": "c45", "name": "簡報技巧與表達", "credit": 2, "time": (5, 10), "difficulty": 2, "prof": "賈伯斯", "desc": "【實用】每週都要上台，練膽量"},
+    # --- 星期三 (Wed) ---
+    # 08:00 ~ 11:00
+    {"id": "c3", "name": "計算機概論", "credit": 3, "time": (3, 8), "difficulty": 3, "prof": "陳代碼", "desc": "【普通】資工/電機/工管必修，Python"},
+    {"id": "c38", "name": "哲學概論", "credit": 2, "time": (3, 10), "difficulty": 3, "prof": "蘇格拉底", "desc": "【燒腦】思考人生，小心睡著"},
+    {"id": "c47", "name": "游泳", "credit": 0, "time": (3, 10), "difficulty": 2, "prof": "菲爾普", "desc": "【體能】冬天水冷，夏天消暑"},
 
-    # --- 體育與其他 (Lv.1 難度) ---
-    {"id": "c46", "name": "籃球初級", "credit": 0, "time": (1, 15), "difficulty": 1, "prof": "柯比", "desc": "【爽課】打球流汗，老師不太管"},
-    {"id": "c47", "name": "游泳", "credit": 0, "time": (3, 10), "difficulty": 2, "prof": "菲爾普", "desc": "【體能】冬天水很冷，怕冷的別選"},
-    {"id": "c48", "name": "網球初級", "credit": 0, "time": (4, 8), "difficulty": 2, "prof": "費德勒", "desc": "【技巧】撿球撿到死，但學會很帥"},
-    {"id": "c49", "name": "瑜珈", "credit": 0, "time": (5, 15), "difficulty": 1, "prof": "印度大師", "desc": "【放鬆】拉筋伸展，適合女生"},
-    {"id": "c50", "name": "服務學習", "credit": 0, "time": (6, 10), "difficulty": 1, "prof": "志工隊", "desc": "【必修】掃地或去偏鄉，週六要早起"}
+    # 13:00 ~ 16:00
+    {"id": "c13", "name": "電路學", "credit": 3, "time": (3, 13), "difficulty": 4, "prof": "歐姆", "desc": "【偏硬】電機/光電必修，電子學前哨"},
+    {"id": "c21", "name": "普通化學", "credit": 3, "time": (3, 13), "difficulty": 3, "prof": "門得列", "desc": "【基礎】化工/材料/生科必修"},
+    {"id": "c34", "name": "管理學", "credit": 3, "time": (3, 13), "difficulty": 2, "prof": "杜拉克", "desc": "【理論】企管/工資管必修，理論多"},
+    {"id": "c33", "name": "國際關係", "credit": 2, "time": (3, 15), "difficulty": 2, "prof": "季辛吉", "desc": "【時事】政治系必修，看國際新聞"},
+    {"id": "c50", "name": "服務學習", "credit": 0, "time": (3, 15), "difficulty": 1, "prof": "志工隊", "desc": "【必修】週三下午去掃地，0學分"},
+
+    # --- 星期四 (Thu) ---
+    # 08:00 ~ 11:00
+    {"id": "c9", "name": "工程數學", "credit": 3, "time": (4, 8), "difficulty": 5, "prof": "殺手傑", "desc": "【大魔王】工學院必修，二一關鍵"},
+    {"id": "c29", "name": "財務管理", "credit": 3, "time": (4, 9), "difficulty": 4, "prof": "巴菲特", "desc": "【硬課】財管/會計必修，計算繁瑣"},
+    {"id": "c44", "name": "現代小說選讀", "credit": 2, "time": (4, 10), "difficulty": 2, "prof": "張愛玲", "desc": "【閱讀】中文/台文必修，文青課"},
+    {"id": "c48", "name": "網球初級", "credit": 0, "time": (4, 10), "difficulty": 2, "prof": "費德勒", "desc": "【技巧】撿球撿到死，姿勢要帥"},
+
+    # 13:00 ~ 16:00
+    {"id": "c14", "name": "電子學", "credit": 3, "time": (4, 13), "difficulty": 5, "prof": "蕭特基", "desc": "【極硬】電機必修，當人率高"},
+    {"id": "c8", "name": "經濟學原理", "credit": 3, "time": (4, 13), "difficulty": 3, "prof": "亞當斯", "desc": "【基礎】商管/社科必修，供需曲線"},
+    {"id": "c19", "name": "材料科學導論", "credit": 3, "time": (4, 13), "difficulty": 3, "prof": "張晶格", "desc": "【普通】材料系必修，背結構"},
+    {"id": "c4", "name": "大一英文", "credit": 2, "time": (4, 15), "difficulty": 1, "prof": "Mary", "desc": "【大甜課】全校必修，輕鬆拿分"},
+    {"id": "c39", "name": "邏輯思考", "credit": 2, "time": (4, 15), "difficulty": 3, "prof": "亞里斯", "desc": "【燒腦】哲學必修，邏輯推演"},
+
+    # --- 星期五 (Fri) ---
+    # 08:00 ~ 11:00
+    {"id": "c11", "name": "線性代數", "credit": 3, "time": (5, 8), "difficulty": 4, "prof": "高斯", "desc": "【硬課】資工/數學/統計必修，矩陣"},
+    {"id": "c20", "name": "邏輯設計", "credit": 3, "time": (5, 8), "difficulty": 3, "prof": "布林", "desc": "【基礎】電機/資工選修，0與1"},
+    {"id": "c43", "name": "德文(一)", "credit": 3, "time": (5, 9), "difficulty": 3, "prof": "歌德", "desc": "【偏難】外文系必修，動詞變位"},
+    {"id": "c40", "name": "藝術鑑賞", "credit": 2, "time": (5, 10), "difficulty": 1, "prof": "畢卡索", "desc": "【甜課】建築/工設必修，看展覽"},
+    {"id": "c10", "name": "重量訓練", "credit": 0, "time": (5, 10), "difficulty": 2, "prof": "館長", "desc": "【實作】健身房，練肌肉"},
+
+    # 13:00 ~ 16:00
+    {"id": "c15", "name": "資料結構", "credit": 3, "time": (5, 13), "difficulty": 4, "prof": "林把", "desc": "【硬課】資工必修，程式底子要好"},
+    {"id": "c16", "name": "工程力學", "credit": 3, "time": (5, 13), "difficulty": 4, "prof": "牛頓", "desc": "【硬課】土木/機械/航太必修，力學"},
+    {"id": "c18", "name": "流體力學", "credit": 3, "time": (5, 13), "difficulty": 5, "prof": "白努利", "desc": "【極硬】水利/航太必修，數學極難"},
+    {"id": "c24", "name": "量子物理導論", "credit": 3, "time": (5, 13), "difficulty": 5, "prof": "薛丁格", "desc": "【玄學】物理系必修，波粒二象性"},
+    {"id": "c30", "name": "法學緒論", "credit": 2, "time": (5, 13), "difficulty": 2, "prof": "包青天", "desc": "【普通】法律/政治必修，背法條"},
+    {"id": "c5", "name": "國文：古典詩詞", "credit": 2, "time": (5, 15), "difficulty": 2, "prof": "老夫子", "desc": "【偏甜】全校必修，賞析與寫作"},
+    
+    # --- 週末 (Sat/Sun) ---
+    # 空白！給玩家自由！
+    {"id": "c31", "name": "憲法與人權", "credit": 2, "time": (1, 15), "difficulty": 1, "prof": "孫文", "desc": "【營養】補學分用，移到週一"}, # 移到週一湊數
+    {"id": "c45", "name": "簡報技巧與表達", "credit": 2, "time": (5, 10), "difficulty": 2, "prof": "賈伯斯", "desc": "【實用】通識，練口條"},
+    {"id": "c49", "name": "瑜珈", "credit": 0, "time": (5, 15), "difficulty": 1, "prof": "印度大師", "desc": "【放鬆】體育選修，拉筋"},
+    {"id": "c41", "name": "音樂鑑賞", "credit": 2, "time": (6, 10), "difficulty": 1, "prof": "貝多芬", "desc": "【休閒】週六早上唯一的選修通識"}, # 保留一個給想修的人，但不是必修
+    {"id": "c42", "name": "日文(一)", "credit": 3, "time": (6, 13), "difficulty": 2, "prof": "桃太郎", "desc": "【進修】推廣教育中心，週六選修"},
+    {"id": "c25", "name": "天文學概論", "credit": 2, "time": (5, 16), "difficulty": 1, "prof": "伽利略", "desc": "【甜課】通識，週五晚上看星星"}
 ]
-
 # ==========================================
 # 2. 輔助函數與核心邏輯
 # ==========================================
@@ -381,7 +465,8 @@ def init_game():
     if 'game_phase' not in st.session_state:
         st.session_state.game_phase = 'create_character'
         st.session_state.game_time = START_DATE
-        
+        st.session_state.player_name = "同學"
+        st.session_state.gender = "其他"
         # 初始變數
         st.session_state.hs_stats = {"國文": 10, "英文": 10, "數學": 10, "自然": 10, "社會": 10}
         st.session_state.skills = {} 
@@ -686,29 +771,58 @@ st.set_page_config(page_title="成大生存 RPG v3.5", layout="wide")
 
 # --- 階段 1: 創角 ---
 if st.session_state.game_phase == 'create_character':
-    st.title("📝 角色創造")
-    st.write("設定你的高中學測成績 (決定初始技能等級)。")
-    points = 10
-    c1, c2 = st.columns(2)
-    with c1:
-        chi = st.slider("國文", 10, 15, 10)
-        eng = st.slider("英文", 10, 15, 10)
-        mat = st.slider("數學", 10, 15, 10)
-    with c2:
-        sci = st.slider("自然", 10, 15, 10)
-        soc = st.slider("社會", 10, 15, 10)
-    used = (chi-10)+(eng-10)+(mat-10)+(sci-10)+(soc-10)
-    remain = points - used
-    st.metric("剩餘點數", remain)
+    st.title("📝 新生報到：填寫資料")
+    st.info("歡迎來到成功大學！在開始你的大學生活前，請先填寫學籍資料。")
+    
+    # 使用兩欄排版：左邊填個資，右邊填成績
+    col_info, col_stats = st.columns([1, 1.5])
+    
+    with col_info:
+        st.subheader("👤 基本資料")
+        # 輸入名字
+        name_input = st.text_input("你的名字", value="王小明", max_chars=10)
+        # 選擇性別
+        gender_input = st.radio("生理性別", ["男", "女", "其他"], horizontal=True, help="這可能會影響某些宿舍事件或NPC的對話。")
+        
+        st.write("---")
+        st.caption(f"你好，{name_input} 同學！\n準備好迎接你的大學生活了嗎？")
+
+    with col_stats:
+        st.subheader("🧠 學測成績 (初始技能)")
+        st.write("這將決定你大一開局的「技能等級」。")
+        
+        points = 10
+        c1, c2 = st.columns(2)
+        with c1:
+            chi = st.slider("國文", 10, 15, 10)
+            eng = st.slider("英文", 10, 15, 10)
+            mat = st.slider("數學", 10, 15, 10)
+        with c2:
+            sci = st.slider("自然", 10, 15, 10)
+            soc = st.slider("社會", 10, 15, 10)
+            
+        used = (chi-10)+(eng-10)+(mat-10)+(sci-10)+(soc-10)
+        remain = points - used
+        
+        if remain > 0:
+            st.warning(f"⚠️ 你還有 {remain} 點數沒用完！")
+        elif remain < 0:
+            st.error(f"🚫 點數超標 ({remain})！請調整數值。")
+        else:
+            st.success("✅ 點數分配完美！")
+    
+    st.divider()
     
     if remain == 0:
-        if st.button("確認成績，申請入學", type="primary"):
+        if st.button("確認資料，送出入學申請", type="primary", use_container_width=True):
+            # 儲存資料
+            st.session_state.player_name = name_input
+            st.session_state.gender = gender_input
             st.session_state.hs_stats = {"國文":chi, "英文":eng, "數學":mat, "自然":sci, "社會":soc}
+            
+            st.toast(f"歡迎加入成大，{name_input}！")
             st.session_state.game_phase = 'select_major'
             st.rerun()
-    elif remain < 0: st.error("點數超標")
-    else: st.warning("還有點數沒用完")
-
 # --- 階段 2: 選系 ---
 elif st.session_state.game_phase == 'select_major':
     st.title("🎓 申請入學")
@@ -808,11 +922,13 @@ elif st.session_state.game_phase == 'course_selection':
         total_credit = sum(next((c['credit'] for c in ALL_COURSES if c['id'] == cid), 0) for cid in final_schedule)
         st.write(f"總學分：{total_credit}")
 
-        if st.button("選課完成，開始學期", type="primary", disabled=conflict):
-            if len(final_schedule) == 0: st.warning("至少選一堂課吧")
+        if st.button("選課完成，開始大學生活！", type="primary", disabled=conflict):
+            if len(final_schedule) == 0: st.warning("至少選一堂課吧，不然會被退學的！")
             else:
+                # 1. 儲存課表
                 st.session_state.schedule = final_schedule
                 
+                # 2. 初始化技能 (原本的代碼)
                 hs = st.session_state.hs_stats
                 st.session_state.skills = {
                     "數學": {"lv": hs["數學"], "exp": 0, "max_exp": 100},
@@ -827,11 +943,30 @@ elif st.session_state.game_phase == 'course_selection':
                     "商管": {"lv": 1, "exp": 0, "max_exp": 100}
                 }
                 
+                # 3. 初始化其他狀態
                 if 'course_mastery' not in st.session_state: st.session_state.course_mastery = {}
                 for cid in final_schedule: st.session_state.course_mastery[cid] = 0
                 
                 st.session_state.max_energy = 100 + (st.session_state.skills["體能"]["lv"] * 5)
                 st.session_state.energy = st.session_state.max_energy
+                
+                # --- 【新增】 4. 寫入開場劇情 (Story) ---
+                name = st.session_state.player_name
+                major = st.session_state.major
+                
+                # 清空 Log，確保第一條是劇情
+                st.session_state.log = []
+                
+                story_text = (
+                    f"【劇情】{name} 拖著沉重的行李箱，站在成大光復校區的門口。"
+                    f"南部的太陽毫不留情地曝曬著，你擦了擦汗，看著手裡的學生證——"
+                    f"「{major}」。這就是未來四年要奮鬥的地方嗎？"
+                    f"你看著周圍熙熙攘攘的學生，深吸一口氣，邁出了第一步..."
+                )
+                add_log(story_text)
+                st.toast("🎉 歡迎來到成大！遊戲開始！", icon="🎓")
+                # -------------------------------------
+
                 st.session_state.game_phase = 'main_game'
                 st.rerun()
 
@@ -843,7 +978,8 @@ elif st.session_state.game_phase == 'main_game':
     if 'exam_results' not in st.session_state: st.session_state.exam_results = {}
 
     with st.sidebar:
-        st.title(f"🎓 {st.session_state.major}")
+        st.title(f"👤 {st.session_state.player_name}")
+        st.caption(f"{st.session_state.major} / {st.session_state.gender}")
         now = st.session_state.game_time
         st.metric("📆 日期", f"{now.month}/{now.day} ({get_chinese_weekday(now)}) {now.hour}:{now.minute:02d}")
         st.metric("❤️ 體力", f"{st.session_state.energy}/{st.session_state.max_energy}")
@@ -1055,16 +1191,58 @@ elif st.session_state.game_phase == 'main_game':
         st.divider()
         st.caption("📍 全體 NPC 目前位置 (作弊視角)：")
         st.json(st.session_state.npc_locations)
-    with t3:
-        cols = st.columns(4)
-        for name, item in ITEMS.items():
-            with cols[0]:
-                if st.button(f"買 {name} (${item['price']})"):
-                    if st.session_state.money >= item['price']:
-                        st.session_state.money -= item['price']
-                        st.session_state.inventory[name] = st.session_state.inventory.get(name, 0)+1
-                        st.toast("購買成功")
-                        st.rerun()
+    with t3: # 假設這是商店
+        st.header("🏪 成大福利社 / 7-11")
+        st.info(f"持有現金: ${st.session_state.money}")
+        
+        # 使用 Tabs 分類商品
+        tab_food, tab_study, tab_life, tab_luxury = st.tabs(["🍱 飲食", "📚 學業", "🧴 生活", "💎 奢侈"])
+        
+        # 輔助函數：顯示商品列表
+        def show_shop_items(category_filter, tab_name):
+            cols = st.columns(3)
+            filtered_items = {}
+            for k, v in ITEMS.items():
+                if category_filter(k, v):
+                    filtered_items[k] = v
+            
+            for i, (name, item) in enumerate(filtered_items.items()):
+                with cols[i % 3]:
+                    with st.expander(f"{name} ${item['price']}"):
+                        st.caption(item['desc'])
+                        
+                        # --- 關鍵修改 ---
+                        # 在 key 裡面加上 tab_name，確保唯一性
+                        # 例如: "buy_普拿疼_life" 和 "buy_普拿疼_all" 就會被視為不同按鈕
+                        unique_key = f"buy_{name}_{tab_name}"
+                        # ---------------
+                        
+                        if st.button("購買", key=unique_key):
+                            if name == "機車" and "機車" in st.session_state.owned_vehicles:
+                                st.error("你已經有車了")
+                            elif st.session_state.money >= item['price']:
+                                st.session_state.money -= item['price']
+                                if name == "機車":
+                                    st.session_state.owned_vehicles.append("機車")
+                                else:
+                                    st.session_state.inventory[name] = st.session_state.inventory.get(name, 0) + 1
+                                st.toast(f"已購買 {name}")
+                                st.rerun()
+                            else:
+                                st.error("現金不足")
+
+        # 呼叫時記得傳入第二個參數 (分頁名稱)
+        with tab_food:
+            show_shop_items(lambda k, v: v['effect'] == 'energy', "food")
+        
+        with tab_study:
+            show_shop_items(lambda k, v: k in ["原子筆", "筆記本", "歐趴糖", "工程計算機", "原文書"], "study")
+            
+        with tab_life:
+            show_shop_items(lambda k, v: k in ["衛生紙", "雨傘", "腳踏車大鎖", "普拿疼"], "life")
+            
+        with tab_luxury:
+            show_shop_items(lambda k, v: k in ["Switch", "蘋果筆電", "機車"], "luxury")
 
     with t4:
         loc = st.session_state.location
